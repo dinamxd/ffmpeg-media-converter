@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Спасибо за чистоту! - Анимация</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f0f0f0;
+        }
+
+        .animation-container {
+            width: 300px;
+            height: 200px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .heart {
+            font-size: 48px;
+            margin-bottom: 20px;
+            animation: heartBeat 2s ease-in-out infinite;
+        }
+
+        .text {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.2;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Анимация смены фона */
+        .animation-container {
+            animation: backgroundChange 6s ease-in-out infinite;
+        }
+
+        @keyframes backgroundChange {
+            0%, 33.33% {
+                background: linear-gradient(135deg, #ffb199 0%, #ff9a73 100%);
+            }
+            33.34%, 66.66% {
+                background: linear-gradient(135deg, #ff7b3d 0%, #ff5722 100%);
+            }
+            66.67%, 100% {
+                background: linear-gradient(135deg, #ff9a73 0%, #ff7b3d 100%);
+            }
+        }
+
+        @keyframes heartBeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            75% {
+                transform: scale(1.15);
+            }
+        }
+
+        /* Дополнительная анимация пульсации */
+        .animation-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff6b35, #f7931e, #ff6b35, #f7931e);
+            background-size: 400% 400%;
+            border-radius: 22px;
+            z-index: -1;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        /* Плавное появление частиц благодарности */
+        .particle {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            pointer-events: none;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { top: 30%; right: 10%; animation-delay: 1s; }
+        .particle:nth-child(3) { bottom: 30%; left: 15%; animation-delay: 2s; }
+        .particle:nth-child(4) { bottom: 20%; right: 15%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0;
+            }
+            25%, 75% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-10px) rotate(180deg);
+                opacity: 0.8;
+            }
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #ff5722;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="animation-container" id="animationContainer">
+        <div class="heart">🧡</div>
+        <div class="text">
+            Спасибо<br>
+            за чистоту!
+        </div>
+        
+        <!-- Декоративные частицы -->
+        <div class="particle">✨</div>
+        <div class="particle">💫</div>
+        <div class="particle">⭐</div>
+        <div class="particle">✨</div>
+    </div>
+
+    <div class="controls">
+        <button class="control-btn" onclick="pauseAnimation()">Пауза</button>
+        <button class="control-btn" onclick="resumeAnimation()">Продолжить</button>
+        <button class="control-btn" onclick="changeSpeed()">Скорость</button>
+    </div>
+
+    <script>
+        let isPaused = false;
+        let currentSpeed = 1;
+        const container = document.getElementById('animationContainer');
+
+        function pauseAnimation() {
+            if (!isPaused) {
+                container.style.animationPlayState = 'paused';
+                document.querySelectorAll('.heart, .particle').forEach(el => {
+                    el.style.animationPlayState = 'paused';
+                });
+                isPaused = true;
+            }
+        }
+
+        function resumeAnimation() {
+            if (isPaused) {
+                container.style.animationPlayState = 'running';
+                document.querySelectorAll('.heart, .particle').forEach(el => {
+                    el.style.animationPlayState = 'running';
+                });
+                isPaused = false;
+            }
+        }
+
+        function changeSpeed() {
+            currentSpeed = currentSpeed === 1 ? 2 : currentSpeed === 2 ? 0.5 : 1;
+            const duration = 8 / currentSpeed;
+            const heartDuration = 4 / currentSpeed;
+            
+            container.style.animationDuration = `${duration}s`;
+            document.querySelector('.heart').style.animationDuration = `${heartDuration}s`;
+            
+            document.querySelectorAll('.particle').forEach(el => {
+                el.style.animationDuration = `${4 / currentSpeed}s`;
+            });
+        }
+
+        // Добавляем интерактивность при клиимация ке
+        container.addEventListener('click', function() {
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 150);
+        });
+    </script>
+</body>
+</html>

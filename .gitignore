@@ -1,0 +1,24 @@
+# Временные файлы
+*.tmp
+*.temp
+.DS_Store
+
+# Node.js (если используется для рендеринга)
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# Большие медиафайлы (опционально)
+# *.mp4
+# *.mov
+# *.avi
+
+# Системные файлы
+Thumbs.db
+*.swp
+*.swo
+
+# IDE файлы
+.vscode/
+.idea/
+*.sublime-*

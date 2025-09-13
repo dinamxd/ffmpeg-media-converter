@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Спасибо за чистоту! - Анимация</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f0f0f0;
+        }
+
+        .animation-container {
+            width: 480px;
+            height: 320px;
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .heart-svg {
+            width: 128px; /* x2 */
+            height: 128px; /* x2 */
+            margin-bottom: 20px;
+            /* Один цикл: появление → один удар → исчезновение → повтор */
+            transform-origin: 50% 50%;
+            animation: heartCycle 2.5s ease-in-out infinite;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+        }
+        /* Наполнения задаются внутри SVG через градиенты */
+
+        .text {
+            color: white;
+            font-size: 36px; /* x1.5 */
+            /* делаем текст чуть жирнее */
+            font-family: 'Arial Black', Arial, sans-serif;
+            font-weight: 900;
+            letter-spacing: 0.2px;
+            text-align: center;
+            line-height: 1.2;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            /* Плавное появление из точки в каждом цикле, синхронизировано */
+            transform-origin: 50% 50%;
+            animation: textCycle 2.5s ease-in-out infinite;
+        }
+
+        /* Плавная анимация фона через типизированные CSS-переменные (без рывков) */
+        /* Объявляем цветовые переменные как анимируемые */
+        @property --c1 { syntax: '<color>'; inherits: false; initial-value: #ffe0d1; }
+        @property --c2 { syntax: '<color>'; inherits: false; initial-value: #ffb199; }
+
+        .animation-container {
+            /* фиксируем диапазон цветов: слева светлый, справа насыщенный */
+            --c1: #ffe0d1; /* светлый */
+            --c2: #ff5722; /* насыщенный */
+            background-image: linear-gradient(90deg, var(--c1) 0%, var(--c2) 100%);
+            background-size: 200% 100%; /* шире, чтобы было что "прокручивать" */
+            background-position: 0% 50%;
+            /* Синхронизация: длительность фона = длительность цикла сердца/текста */
+            animation: backgroundSweep 2.5s linear infinite;
+            will-change: background-position;
+        }
+
+        /* Плавное движение градиента слева направо */
+        @keyframes backgroundSweep {
+            0%   { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Полный цикл сердца синхронизирован с фоном */
+        @keyframes heartCycle {
+            /* Появление */
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            15% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            /* Один удар */
+            35% {
+                transform: scale(1.15);
+            }
+            55% {
+                transform: scale(1);
+            }
+            /* Пауза до конца цикла */
+            85% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            /* Подготовка к новому циклу */
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Плавный цикл появления текста (без удара) */
+        @keyframes textCycle {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            20% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            85% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Дополнительная анимация пульсации */
+        .animation-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff6b35, #f7931e, #ff6b35, #f7931e);
+            background-size: 400% 400%;
+            border-radius: 0;
+            z-index: -1;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        /* Плавное появление частиц благодарности */
+        .particle {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            pointer-events: none;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { top: 30%; right: 10%; animation-delay: 1s; }
+        .particle:nth-child(3) { bottom: 30%; left: 15%; animation-delay: 2s; }
+        .particle:nth-child(4) { bottom: 20%; right: 15%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0;
+            }
+            25%, 75% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-10px) rotate(180deg);
+                opacity: 0.8;
+            }
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #ff5722;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="animation-container" id="animationContainer">
+        <svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <defs>
+                <radialGradient id="heartGlow" cx="50%" cy="42%" r="70%">
+                    <stop offset="0%" stop-color="#ffb36b"/>
+                    <stop offset="55%" stop-color="#ff6b35"/>
+                    <stop offset="100%" stop-color="#e24d1b"/>
+                </radialGradient>
+                <radialGradient id="spec1" cx="35%" cy="30%" r="28%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="spec2" cx="68%" cy="78%" r="22%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </radialGradient>
+                <path id="heartPath" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 6 4 4 6.5 4c1.74 0 3.41 1.01 4.22 2.57C11.53 5.01 13.2 4 14.94 4 17.44 4 19.44 6 19.44 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                <clipPath id="clipHeart"><use href="#heartPath"/></clipPath>
+                <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#000" flood-opacity="0.25"/>
+                </filter>
+            </defs>
+            <g filter="url(#softShadow)" clip-path="url(#clipHeart)">
+                <use href="#heartPath" fill="url(#heartGlow)"/>
+                <ellipse cx="8.6" cy="6.6" rx="3.8" ry="2.9" fill="url(#spec1)"/>
+                <ellipse cx="15.7" cy="16.2" rx="3.6" ry="2.6" fill="url(#spec2)"/>
+            </g>
+        </svg>
+        <div class="text">
+            Спасибо<br>
+            за чистоту!
+        </div>
+        
+        <!-- Декоративные частицы -->
+        <div class="particle">✨</div>
+        <div class="particle">💫</div>
+        <div class="particle">⭐</div>
+        <div class="particle">✨</div>
+    </div>
+
+    <div class="controls">
+        <button class="control-btn" onclick="pauseAnimation()">Пауза</button>
+        <button class="control-btn" onclick="resumeAnimation()">Продолжить</button>
+        <button class="control-btn" onclick="changeSpeed()">Скорость</button>
+    </div>
+
+    <script>
+        let isPaused = false;
+        let currentSpeed = 1;
+        const container = document.getElementById('animationContainer');
+
+        function pauseAnimation() {
+            if (!isPaused) {
+                container.style.animationPlayState = 'paused';
+                document.querySelectorAll('.heart-svg, .particle, .text').forEach(el => {
+                    el.style.animationPlayState = 'paused';
+                });
+                isPaused = true;
+            }
+        }
+
+        function resumeAnimation() {
+            if (isPaused) {
+                container.style.animationPlayState = 'running';
+                document.querySelectorAll('.heart-svg, .particle, .text').forEach(el => {
+                    el.style.animationPlayState = 'running';
+                });
+                isPaused = false;
+            }
+        }
+
+        function changeSpeed() {
+            currentSpeed = currentSpeed === 1 ? 2 : currentSpeed === 2 ? 0.5 : 1;
+            const backgroundDuration = 2.5 / currentSpeed; // синхронно с heart/text
+            const heartDuration = 2.5 / currentSpeed; // один полный цикл = фон
+            const particleDuration = 4 / currentSpeed;
+            
+            container.style.animationDuration = `${backgroundDuration}s`;
+            document.querySelector('.heart-svg').style.animationDuration = `${heartDuration}s`;
+            
+            document.querySelectorAll('.particle').forEach(el => {
+                el.style.animationDuration = `${particleDuration}s`;
+            });
+        }
+
+        // Добавляем интерактивность при клике
+        container.addEventListener('click', function() {
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 150);
+        });
+    </script>
+</body>
+</html>
